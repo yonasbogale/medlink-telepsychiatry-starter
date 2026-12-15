@@ -9,15 +9,23 @@ A multi-institution telepsychiatry web application starter for Amanuel Mental Sp
 - Planned integrations: LiveKit/WebRTC video, Socket.IO, S3-compatible private file storage
 
 ## Project structure
-- `apps/web` – doctor, admin and patient portals in one role-aware web application
-- `apps/api` – REST API
+- `frontend` – doctor, admin and patient portals in one role-aware web application
+  - `src/components/layout` – sidebar and top navigation bar
+  - `src/components/dashboard` – dashboard panels and widgets
+  - `src/pages` – role-specific home views and scaffolded module pages
+  - `src/data` – navigation and starter mock data
+  - `src/types` – frontend TypeScript interfaces
+- `backend` – REST API
+  - `src/config` – environment configuration
+  - `src/routes` – Express route modules (`/api/health`, `/api/overview`, `/api/appointments`)
+  - `src/app.ts` & `src/server.ts` – Express app factory and server entry point
+  - `prisma` – PostgreSQL schema
 - `packages/shared` – shared role and API types
-- `infra` – local PostgreSQL development setup
 
 ## Quick start
 Requirements: Node.js 20+, npm 10+, Docker Desktop.
 
-1. Copy `.env.example` to `.env` in `apps/api`.
+1. Copy `.env.example` to `.env` in `backend`.
 2. Start PostgreSQL: `docker compose up -d`.
 3. Install dependencies from the project root: `npm install`.
 4. Generate Prisma client and run migrations:

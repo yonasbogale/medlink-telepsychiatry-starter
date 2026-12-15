@@ -1,12 +1,20 @@
 {
   "name": "medlink-telepsychiatry",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "frontend",
+    "backend",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "concurrently \"npm run dev --workspace @medlink/api\" \"npm run dev --workspace @medlink/web\"",
     "build": "npm run build --workspace @medlink/shared && npm run build --workspace @medlink/api && npm run build --workspace @medlink/web",
     "db:generate": "npm run db:generate --workspace @medlink/api",
     "db:migrate": "npm run db:migrate --workspace @medlink/api"
   },
-  "devDependencies": { "concurrently": "^9.1.2", "typescript": "^5.7.3" }
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "supabase": "^3.6.0",
+    "typescript": "^5.7.3"
+  }
 }
