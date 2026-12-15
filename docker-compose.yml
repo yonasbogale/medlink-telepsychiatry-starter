@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: medlink-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: medlink
+      POSTGRES_USER: medlink
+      POSTGRES_PASSWORD: medlink_dev_only
+    ports: ["5432:5432"]
+    volumes: ["medlink_pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medlink -d medlink"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  medlink_pg:
