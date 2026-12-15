@@ -8,6 +8,8 @@
   ],
   "scripts": {
     "dev": "concurrently \"npm run dev --workspace @medlink/api\" \"npm run dev --workspace @medlink/web\"",
+    "dev:frontend": "npm run dev --workspace @medlink/web",
+    "dev:backend": "npm run dev --workspace @medlink/api",
     "build": "npm run build --workspace @medlink/shared && npm run build --workspace @medlink/api && npm run build --workspace @medlink/web",
     "db:generate": "npm run db:generate --workspace @medlink/api",
     "db:migrate": "npm run db:migrate --workspace @medlink/api"
