@@ -24,61 +24,64 @@ enum AppointmentStatus {
 }
 
 model Institution {
-  id        String   @id @default(cuid())
-  name      String
-  slug      String   @unique
-  createdAt DateTime @default(now())
-  users     User[]
-  patients  Patient[]
+  id           String        @id @default(cuid())
+  name         String
+  slug         String        @unique
+  createdAt    DateTime      @default(now())
+  users        User[]
+  patients     Patient[]
   appointments Appointment[]
 }
 
 model User {
-  id             String   @id @default(cuid())
+  id             String         @id @default(cuid())
   fullName       String
-  email          String   @unique
+  email          String         @unique
   passwordHash   String
   role           UserRole
-  isActive       Boolean  @default(true)
+  isActive       Boolean        @default(true)
   institutionId  String
-  institution    Institution @relation(fields: [institutionId], references: [id])
-  createdAt      DateTime @default(now())
+  institution    Institution    @relation(fields: [institutionId], references: [id])
+  createdAt      DateTime       @default(now())
   doctorProfile  DoctorProfile?
   patientProfile Patient?
+
   @@index([institutionId, role])
 }
 
 model DoctorProfile {
-  id          String @id @default(cuid())
-  userId      String @unique
-  specialty   String?
-  licenseId   String?
-  user        User @relation(fields: [userId], references: [id])
+  id        String  @id @default(cuid())
+  userId    String  @unique
+  specialty String?
+  licenseId String?
+  user      User    @relation(fields: [userId], references: [id])
 }
 
 model Patient {
-  id             String @id @default(cuid())
-  userId         String @unique
-  institutionId  String
-  dateOfBirth    DateTime?
-  phone          String?
-  user           User @relation(fields: [userId], references: [id])
-  institution    Institution @relation(fields: [institutionId], references: [id])
-  appointments   Appointment[]
+  id            String        @id @default(cuid())
+  userId        String        @unique
+  institutionId String
+  dateOfBirth   DateTime?
+  phone         String?
+  user          User          @relation(fields: [userId], references: [id])
+  institution   Institution   @relation(fields: [institutionId], references: [id])
+  appointments  Appointment[]
+
   @@index([institutionId])
 }
 
 model Appointment {
-  id             String @id @default(cuid())
-  institutionId  String
-  patientId      String
-  clinicianId    String
-  scheduledAt    DateTime
-  status         AppointmentStatus @default(REQUESTED)
-  visitType      String @default("TELEPSYCHIATRY")
-  institution    Institution @relation(fields: [institutionId], references: [id])
-  patient        Patient @relation(fields: [patientId], references: [id])
-  createdAt      DateTime @default(now())
+  id            String            @id @default(cuid())
+  institutionId String
+  patientId     String
+  clinicianId   String
+  scheduledAt   DateTime
+  status        AppointmentStatus @default(REQUESTED)
+  visitType     String            @default("TELEPSYCHIATRY")
+  institution   Institution       @relation(fields: [institutionId], references: [id])
+  patient       Patient           @relation(fields: [patientId], references: [id])
+  createdAt     DateTime          @default(now())
+
   @@index([institutionId, scheduledAt])
   @@index([patientId, scheduledAt])
 }

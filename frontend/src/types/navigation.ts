@@ -1,25 +1,38 @@
-import type { LucideIcon } from "lucide-react";
-
 export type Role = "Admin" | "Doctor" | "Patient";
 
-export interface NavItem {
+export type TabKey =
+  | "home"
+  | "appointments"
+  | "patients"
+  | "team"
+  | "care-plan"
+  | "messages";
+
+export interface TabItem {
+  key: TabKey;
   label: string;
-  icon: LucideIcon;
-  path: string;
 }
 
 export interface StatItem {
   label: string;
   value: string;
   change: string;
-  icon: LucideIcon;
+  attention?: boolean;
 }
 
 export interface AppointmentItem {
+  id: string;
   name: string;
   type: string;
   time: string;
   doctor: string;
-  status: string;
+  status: "Confirmed" | "In progress" | "Pending";
   initials: string;
+}
+
+export interface OverviewMetrics {
+  appointmentsToday: number;
+  activePatients: number;
+  availableDoctors: number;
+  followUpsDue: number;
 }

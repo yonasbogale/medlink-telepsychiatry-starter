@@ -1,51 +1,62 @@
 # MedLink – Telepsychiatry Platform
 
-A multi-institution telepsychiatry web application starter for Amanuel Mental Specialized Hospital and other participating hospitals.
-
-## Stack
-- Frontend: React, TypeScript, Vite, Tailwind CSS, React Router, Lucide
-- Backend: Node.js, Express, TypeScript, Zod
-- Database: PostgreSQL + Prisma
-- Planned integrations: LiveKit/WebRTC video, Socket.IO, S3-compatible private file storage
+A multi-institution telepsychiatry starter with a **standalone React Native (TypeScript)** frontend and a **standalone Node.js (TypeScript)** backend connected to **Supabase PostgreSQL**.
 
 ## Project structure
-- `frontend` – doctor, admin and patient portals in one role-aware web application
-  - `src/components/layout` – sidebar and top navigation bar
-  - `src/components/dashboard` – dashboard panels and widgets
-  - `src/pages` – role-specific home views and scaffolded module pages
-  - `src/data` – navigation and starter mock data
-  - `src/types` – frontend TypeScript interfaces
-- `backend` – REST API
-  - `src/config` – environment configuration
-  - `src/routes` – Express route modules (`/api/health`, `/api/overview`, `/api/appointments`)
-  - `src/app.ts` & `src/server.ts` – Express app factory and server entry point
-  - `prisma` – PostgreSQL schema
-- `packages/shared` – shared role and API types
 
-## Quick start
-Requirements: Node.js 20+, npm 10+, Docker Desktop.
+```text
+medlink-telepsychiatry/
+├── backend/                 # Standalone Node.js + Express + TypeScript + Prisma API
+│   ├── prisma/
+│   │   ├── migrations/
+│   │   └── schema.prisma
+│   ├── src/
+│   │   ├── config/env.ts
+│   │   ├── lib/prisma.ts
+│   │   ├── middleware/errorHandler.ts
+│   │   ├── routes/
+│   │   ├── types/index.ts
+│   │   ├── app.ts
+│   │   └── server.ts
+│   ├── .env.example
+│   ├── package.json
+│   └── tsconfig.json
+└── frontend/                # Standalone React Native (Expo) + TypeScript mobile app
+    ├── src/
+    │   ├── components/
+    │   ├── config/env.ts
+    │   ├── data/mockDashboard.ts
+    │   ├── lib/
+    │   ├── screens/
+    │   ├── theme/colors.ts
+    │   └── types/navigation.ts
+    ├── App.tsx
+    ├── app.json
+    ├── babel.config.js
+    ├── index.ts
+    ├── .env.example
+    ├── package.json
+    └── tsconfig.json
+```
 
-1. Copy `.env.example` to `.env` in `backend`.
-2. Start PostgreSQL: `docker compose up -d`.
-3. Install dependencies from the project root: `npm install`.
-4. Generate Prisma client and run migrations:
-   `npm run db:generate`
-   `npm run db:migrate`
-5. Start frontend and API: `npm run dev`.
+## Run backend alone
 
-Frontend: http://localhost:5173  
-API health: http://localhost:4000/api/health
+```powershell
+cd medlink-telepsychiatry\backend
+npm install
+npx prisma generate
+npm run dev
+```
 
-## Important safety and deployment notes
-This is a development starter, not a certified clinical system and not production-ready for real patient data. Before deployment, implement and independently test:
-- hospital-specific tenant isolation on every query and background job
-- MFA, secure session handling, account recovery and rate limiting
-- encryption in transit and at rest, key management and backups
-- immutable audit trails for access to clinical records
-- consent, identity verification, retention and deletion policies
-- clinician credential verification and clinical governance
-- emergency escalation and local crisis-response workflows
-- privacy, medical-record and telehealth compliance applicable in Ethiopia and each deployment jurisdiction
-- penetration testing, disaster recovery and security review
+- Health check: `http://localhost:4000/api/health`
 
-Do not use real patient information in this starter or its demo data. Video consultation, prescriptions, diagnosis, billing and messaging are UI/API placeholders until clinically validated and secured.
+## Run frontend alone
+
+```powershell
+cd medlink-telepsychiatry\frontend
+npm install
+npm start
+```
+
+- Press `a` for Android, `i` for iOS, `w` for Web, or scan the QR code with **Expo Go**.
+- Make sure `EXPO_PUBLIC_API_URL` in `frontend/.env` points to your backend URL (e.g. `http://localhost:4000` on web/emulator, or your machine's LAN IP on a physical phone).

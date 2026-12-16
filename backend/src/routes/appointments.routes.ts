@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { prisma } from "../lib/prisma";
 
 export const appointmentsRouter = Router();
 
@@ -7,6 +8,18 @@ const appointmentInput = z.object({
   patientId: z.string().min(1),
   clinicianId: z.string().min(1),
   scheduledAt: z.string().datetime(),
+});
+
+appointmentsRouter.get("/", async (_req, res) => {
+  try {
+    const rows = await prisma.appointment.findMany({
+      take: 20,
+      orderBy: { scheduledAt: "asc" },
+    });
+    res.json({ data: rows });
+  } catch {
+    res.json({ data: [] });
+  }
 });
 
 appointmentsRouter.post("/validate", (req, res) => {

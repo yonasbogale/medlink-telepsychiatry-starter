@@ -1,53 +1,29 @@
-import {
-  Activity,
-  CalendarDays,
-  ClipboardList,
-  FileText,
-  HeartPulse,
-  LayoutDashboard,
-  MessageCircle,
-  ShieldCheck,
-  Stethoscope,
-  Users,
-  Video,
-  Wallet,
-} from "lucide-react";
-import type { AppointmentItem, NavItem, Role, StatItem } from "../types/navigation";
+import type { AppointmentItem, Role, TabItem } from "../types/navigation";
 
-export const navByRole: Record<Role, NavItem[]> = {
+export const tabsByRole: Record<Role, TabItem[]> = {
   Admin: [
-    { label: "Overview", icon: LayoutDashboard, path: "/" },
-    { label: "Patients", icon: Users, path: "/patients" },
-    { label: "Appointments", icon: CalendarDays, path: "/appointments" },
-    { label: "Clinical team", icon: Stethoscope, path: "/team" },
-    { label: "Reports", icon: FileText, path: "/reports" },
-    { label: "Billing", icon: Wallet, path: "/billing" },
-    { label: "Institutions", icon: ShieldCheck, path: "/institutions" },
+    { key: "home", label: "Overview" },
+    { key: "appointments", label: "Appointments" },
+    { key: "patients", label: "Patients" },
+    { key: "team", label: "Team" },
   ],
   Doctor: [
-    { label: "My workspace", icon: LayoutDashboard, path: "/" },
-    { label: "My patients", icon: Users, path: "/patients" },
-    { label: "Appointments", icon: CalendarDays, path: "/appointments" },
-    { label: "Consultations", icon: Video, path: "/consultations" },
-    { label: "Clinical notes", icon: ClipboardList, path: "/notes" },
+    { key: "home", label: "Workspace" },
+    { key: "appointments", label: "Schedule" },
+    { key: "patients", label: "Patients" },
+    { key: "messages", label: "Notes" },
   ],
   Patient: [
-    { label: "My health", icon: HeartPulse, path: "/" },
-    { label: "Appointments", icon: CalendarDays, path: "/appointments" },
-    { label: "Care plan", icon: ClipboardList, path: "/care-plan" },
-    { label: "Messages", icon: MessageCircle, path: "/messages" },
+    { key: "home", label: "My Health" },
+    { key: "appointments", label: "Visits" },
+    { key: "care-plan", label: "Care Plan" },
+    { key: "messages", label: "Messages" },
   ],
 };
 
-export const stats: StatItem[] = [
-  { label: "Appointments today", value: "24", change: "+12.8%", icon: CalendarDays },
-  { label: "Active patients", value: "1,280", change: "+8.2%", icon: Users },
-  { label: "Available clinicians", value: "18", change: "On schedule", icon: Stethoscope },
-  { label: "Follow-ups due", value: "36", change: "Needs attention", icon: Activity },
-];
-
-export const appointments: AppointmentItem[] = [
+export const initialAppointments: AppointmentItem[] = [
   {
+    id: "1",
     name: "Abebe T.",
     type: "Initial psychiatric assessment",
     time: "09:30 AM",
@@ -56,6 +32,7 @@ export const appointments: AppointmentItem[] = [
     initials: "AT",
   },
   {
+    id: "2",
     name: "Mekdes K.",
     type: "Medication follow-up",
     time: "10:15 AM",
@@ -64,6 +41,7 @@ export const appointments: AppointmentItem[] = [
     initials: "MK",
   },
   {
+    id: "3",
     name: "Dawit G.",
     type: "Therapy session",
     time: "11:00 AM",
@@ -72,6 +50,7 @@ export const appointments: AppointmentItem[] = [
     initials: "DG",
   },
   {
+    id: "4",
     name: "Selam A.",
     type: "Clinical review",
     time: "01:30 PM",
