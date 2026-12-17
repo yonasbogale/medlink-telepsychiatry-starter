@@ -21,7 +21,7 @@ medlink-telepsychiatry/
 │   ├── .env.example
 │   ├── package.json
 │   └── tsconfig.json
-└── frontend/                # Standalone React Native (Expo) + TypeScript mobile app
+└── frontend/                # Standalone React Native CLI + TypeScript mobile app
     ├── src/
     │   ├── components/
     │   ├── config/env.ts
@@ -33,8 +33,8 @@ medlink-telepsychiatry/
     ├── App.tsx
     ├── app.json
     ├── babel.config.js
-    ├── index.ts
-    ├── .env.example
+    ├── index.js
+    ├── metro.config.js
     ├── package.json
     └── tsconfig.json
 ```
@@ -42,7 +42,7 @@ medlink-telepsychiatry/
 ## Run backend alone
 
 ```powershell
-cd medlink-telepsychiatry\backend
+cd backend
 npm install
 npx prisma generate
 npm run dev
@@ -53,10 +53,10 @@ npm run dev
 ## Run frontend alone
 
 ```powershell
-cd medlink-telepsychiatry\frontend
+cd frontend
 npm install
-npm start
+npm run dev
 ```
 
-- Press `a` for Android, `i` for iOS, `w` for Web, or scan the QR code with **Expo Go**.
-- Make sure `EXPO_PUBLIC_API_URL` in `frontend/.env` points to your backend URL (e.g. `http://localhost:4000` on web/emulator, or your machine's LAN IP on a physical phone).
+- Start Metro bundler with `npm run dev` (or `npm run android` / `npm run ios` after generating native folders).
+- Update `apiUrl` in `frontend/src/config/env.ts` if testing on a physical device or Android emulator (`http://10.0.2.2:4000`).

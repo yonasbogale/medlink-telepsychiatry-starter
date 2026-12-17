@@ -1,49 +1,44 @@
-import { env } from "../config/env";
-import type { OverviewMetrics } from "../types/navigation";
+export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
-export interface HealthResponse {
-  status: string;
-  service: string;
-  database: "connected" | "disconnected";
-  timestamp: string;
-}
-
-export async function fetchHealth(): Promise<HealthResponse | null> {
+function getAuthHeaders(): Record<string, string> {
   try {
-    const res = await fetch(`${env.apiUrl}/api/health`);
-    if (!res.ok) return null;
-    const json = (await res.json()) as { data: HealthResponse };
-    return json.data;
+    const token = localStorage.getItem('nexi_active_token');
+    return token ? { Authorization: `Bearer ${token}` } : {};
   } catch {
-    return null;
+    return {};
   }
 }
 
-export async function fetchOverview(): Promise<OverviewMetrics | null> {
-  try {
-    const res = await fetch(`${env.apiUrl}/api/overview`);
-    if (!res.ok) return null;
-    const json = (await res.json()) as { data: OverviewMetrics };
-    return json.data;
-  } catch {
-    return null;
+export async function apiGet<T>(path: string): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    headers: { ...getAuthHeaders() },
+  });
+  if (!res.ok) {
+    throw new Error(`GET ${path} failed (${res.status})`);
   }
+  return (await res.json()) as T;
 }
 
-export async function validateAppointment(payload: {
-  patientId: string;
-  clinicianId: string;
-  scheduledAt: string;
-}): Promise<{ ok: boolean; message: string }> {
-  try {
-    const res = await fetch(`${env.apiUrl}/api/appointments/validate`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const json = (await res.json()) as { message?: string };
-    return { ok: res.ok, message: json.message ?? "Request processed" };
-  } catch {
-    return { ok: false, message: "Could not reach backend API" };
+export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    throw new Error(`POST ${path} failed (${res.status})`);
   }
+  return (await res.json()) as T;
+}
+
+export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    throw new Error(`PATCH ${path} failed (${res.status})`);
+  }
+  return (await res.json()) as T;
 }

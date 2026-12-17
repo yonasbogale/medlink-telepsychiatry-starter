@@ -11,26 +11,124 @@ enum UserRole {
   SUPER_ADMIN
   HOSPITAL_ADMIN
   DOCTOR
-  PATIENT
+  PSYCHOLOGIST
+  NURSE
+  PHARMACIST
   RECEPTIONIST
+  PATIENT
 }
 
 enum AppointmentStatus {
   REQUESTED
   CONFIRMED
+  CHECKED_IN
   IN_PROGRESS
   COMPLETED
   CANCELLED
 }
 
+enum ClinicalWorkflowStage {
+  REGISTRATION
+  CONSENT_INTAKE
+  TRIAGE_ASSESSMENT
+  CONSULTATION
+  DOCUMENTATION
+  DIAGNOSIS_PLAN
+  PRESCRIPTION_PHARMACY
+  FOLLOW_UP
+  CLINICAL_REVIEW
+}
+
+enum EmergencyStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+enum EmergencySeverity {
+  HIGH
+  CRITICAL
+}
+
+enum PaymentProvider {
+  TELEBIRR
+  CBE_BIRR
+}
+
+enum PaymentStatus {
+  INITIATED
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PrescriptionStatus {
+  PENDING
+  VERIFIED
+  DISPENSED
+  CANCELLED
+}
+
 model Institution {
-  id           String        @id @default(cuid())
-  name         String
-  slug         String        @unique
-  createdAt    DateTime      @default(now())
-  users        User[]
-  patients     Patient[]
-  appointments Appointment[]
+  id                  String                @id @default(cuid())
+  name                String
+  slug                String                @unique
+  city                String                @default("Addis Ababa")
+  phone               String?
+  isVerified          Boolean               @default(true)
+  createdAt           DateTime              @default(now())
+  branches            HospitalBranch[]
+  departments         Department[]
+  subscriptions       Subscription[]
+  users               User[]
+  patients            Patient[]
+  appointments        Appointment[]
+  consultations       ConsultationSession[]
+  clinicalRecords     ClinicalRecord[]
+  prescriptions       Prescription[]
+  inventory           PharmacyInventory[]
+  billingTransactions BillingTransaction[]
+  invoices            Invoice[]
+  emergencies         EmergencyTicket[]
+  auditLogs           AuditLog[]
+  consentRecords      ConsentRecord[]
+  aiUsageLogs         AIUsageLog[]
+}
+
+model HospitalBranch {
+  id            String      @id @default(cuid())
+  institutionId String
+  name          String
+  location      String
+  isMain        Boolean     @default(false)
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  createdAt     DateTime    @default(now())
+
+  @@index([institutionId])
+}
+
+model Department {
+  id            String      @id @default(cuid())
+  institutionId String
+  name          String
+  code          String
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  createdAt     DateTime    @default(now())
+
+  @@index([institutionId])
+}
+
+model Subscription {
+  id            String      @id @default(cuid())
+  institutionId String
+  plan          String      @default("ENTERPRISE_PILOT")
+  status        String      @default("ACTIVE")
+  monthlyEtb    Int         @default(0)
+  renewsAt      DateTime
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  createdAt     DateTime    @default(now())
+
+  @@index([institutionId])
 }
 
 model User {
@@ -39,49 +137,298 @@ model User {
   email          String         @unique
   passwordHash   String
   role           UserRole
+  department     String?
   isActive       Boolean        @default(true)
+  mfaEnabled     Boolean        @default(false)
   institutionId  String
   institution    Institution    @relation(fields: [institutionId], references: [id])
   createdAt      DateTime       @default(now())
   doctorProfile  DoctorProfile?
+  nurseProfile   NurseProfile?
   patientProfile Patient?
 
   @@index([institutionId, role])
 }
 
 model DoctorProfile {
-  id        String  @id @default(cuid())
-  userId    String  @unique
-  specialty String?
-  licenseId String?
-  user      User    @relation(fields: [userId], references: [id])
+  id         String  @id @default(cuid())
+  userId     String  @unique
+  specialty  String?
+  licenseId  String?
+  isVerified Boolean @default(true)
+  user       User    @relation(fields: [userId], references: [id])
+}
+
+model NurseProfile {
+  id         String  @id @default(cuid())
+  userId     String  @unique
+  licenseId  String?
+  ward       String?
+  isVerified Boolean @default(true)
+  user       User    @relation(fields: [userId], references: [id])
 }
 
 model Patient {
-  id            String        @id @default(cuid())
-  userId        String        @unique
-  institutionId String
-  dateOfBirth   DateTime?
-  phone         String?
-  user          User          @relation(fields: [userId], references: [id])
-  institution   Institution   @relation(fields: [institutionId], references: [id])
-  appointments  Appointment[]
+  id              String                  @id @default(cuid())
+  userId          String                  @unique
+  institutionId   String
+  dateOfBirth     DateTime?
+  gender          String?
+  bloodType       String?
+  phone           String?
+  workflowStage   ClinicalWorkflowStage   @default(REGISTRATION)
+  allergies       String?
+  bp              String?
+  heartRate       String?
+  temperature     String?
+  weight          String?
+  user            User                    @relation(fields: [userId], references: [id])
+  institution     Institution             @relation(fields: [institutionId], references: [id])
+  appointments    Appointment[]
+  consultations   ConsultationSession[]
+  clinicalRecords ClinicalRecord[]
+  assessments     PsychiatricAssessment[]
+  diagnoses       Diagnosis[]
+  treatmentPlans  TreatmentPlan[]
+  prescriptions   Prescription[]
+  historyEntries  MedicalHistoryEntry[]
+  consents        ConsentRecord[]
 
   @@index([institutionId])
 }
 
 model Appointment {
-  id            String            @id @default(cuid())
+  id            String               @id @default(cuid())
   institutionId String
   patientId     String
   clinicianId   String
   scheduledAt   DateTime
-  status        AppointmentStatus @default(REQUESTED)
-  visitType     String            @default("TELEPSYCHIATRY")
-  institution   Institution       @relation(fields: [institutionId], references: [id])
-  patient       Patient           @relation(fields: [patientId], references: [id])
-  createdAt     DateTime          @default(now())
+  status        AppointmentStatus    @default(REQUESTED)
+  visitType     String               @default("TELEPSYCHIATRY")
+  institution   Institution          @relation(fields: [institutionId], references: [id])
+  patient       Patient              @relation(fields: [patientId], references: [id])
+  consultation  ConsultationSession?
+  createdAt     DateTime             @default(now())
 
   @@index([institutionId, scheduledAt])
   @@index([patientId, scheduledAt])
+}
+
+model ConsultationSession {
+  id            String      @id @default(cuid())
+  institutionId String
+  appointmentId String      @unique
+  patientId     String
+  clinicianId   String
+  roomId        String      @unique
+  lowBandwidth  Boolean     @default(true)
+  status        String      @default("WAITING")
+  startedAt     DateTime?
+  endedAt       DateTime?
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+  patient       Patient     @relation(fields: [patientId], references: [id])
+  createdAt     DateTime    @default(now())
+
+  @@index([institutionId, status])
+}
+
+model ClinicalRecord {
+  id            String      @id @default(cuid())
+  institutionId String
+  patientId     String
+  clinicianName String
+  mseSummary    String?
+  assessment    String
+  plan          String
+  confidential  Boolean     @default(true)
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  patient       Patient     @relation(fields: [patientId], references: [id])
+  createdAt     DateTime    @default(now())
+
+  @@index([institutionId, patientId])
+}
+
+model MedicalHistoryEntry {
+  id         String   @id @default(cuid())
+  patientId  String
+  category   String
+  title      String
+  details    String
+  recordedBy String
+  recordedAt DateTime @default(now())
+  patient    Patient  @relation(fields: [patientId], references: [id])
+
+  @@index([patientId, category])
+}
+
+model PsychiatricAssessment {
+  id         String   @id @default(cuid())
+  patientId  String
+  instrument String
+  score      Int
+  severity   String
+  notes      String?
+  assessedBy String
+  createdAt  DateTime @default(now())
+  patient    Patient  @relation(fields: [patientId], references: [id])
+
+  @@index([patientId])
+}
+
+model Diagnosis {
+  id          String   @id @default(cuid())
+  patientId   String
+  code        String
+  description String
+  clinician   String
+  createdAt   DateTime @default(now())
+  patient     Patient  @relation(fields: [patientId], references: [id])
+
+  @@index([patientId])
+}
+
+model TreatmentPlan {
+  id        String   @id @default(cuid())
+  patientId String
+  goals     String
+  safetyPlan String?
+  clinician String
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now())
+  patient   Patient  @relation(fields: [patientId], references: [id])
+
+  @@index([patientId])
+}
+
+model Medication {
+  id           String              @id @default(cuid())
+  name         String
+  strength     String
+  form         String
+  inventories  PharmacyInventory[]
+}
+
+model PharmacyInventory {
+  id            String      @id @default(cuid())
+  institutionId String
+  medicationId  String
+  stockQty      Int
+  reorderLevel  Int         @default(20)
+  expiresAt     DateTime
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  medication    Medication  @relation(fields: [medicationId], references: [id])
+
+  @@index([institutionId])
+}
+
+model Prescription {
+  id                String             @id @default(cuid())
+  institutionId     String
+  patientId         String
+  clinicianName     String
+  medication        String
+  instructions      String
+  status            PrescriptionStatus @default(PENDING)
+  dispensedBy       String?
+  institution       Institution        @relation(fields: [institutionId], references: [id])
+  patient           Patient            @relation(fields: [patientId], references: [id])
+  createdAt         DateTime           @default(now())
+
+  @@index([institutionId, status])
+}
+
+model Invoice {
+  id            String               @id @default(cuid())
+  institutionId String
+  patientName   String
+  amountEtb     Int
+  status        PaymentStatus        @default(INITIATED)
+  institution   Institution          @relation(fields: [institutionId], references: [id])
+  transactions  BillingTransaction[]
+  createdAt     DateTime             @default(now())
+
+  @@index([institutionId])
+}
+
+model BillingTransaction {
+  id            String          @id @default(cuid())
+  institutionId String
+  invoiceId     String?
+  patientName   String
+  provider      PaymentProvider
+  amountEtb     Int
+  reference     String?
+  status        PaymentStatus   @default(INITIATED)
+  institution   Institution     @relation(fields: [institutionId], references: [id])
+  invoice       Invoice?        @relation(fields: [invoiceId], references: [id])
+  createdAt     DateTime        @default(now())
+
+  @@index([institutionId, status])
+}
+
+model EmergencyTicket {
+  id                String            @id @default(cuid())
+  institutionId     String
+  patientName       String
+  reason            String
+  severity          EmergencySeverity @default(CRITICAL)
+  assignedClinician String
+  status            EmergencyStatus   @default(OPEN)
+  triggeredBy       String
+  resolvedBy        String?
+  institution       Institution       @relation(fields: [institutionId], references: [id])
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([institutionId, status])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  recipient String
+  channel   String   @default("SMS")
+  language  String   @default("en")
+  message   String
+  status    String   @default("QUEUED")
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id            String      @id @default(cuid())
+  institutionId String?
+  actor         String
+  action        String
+  target        String
+  hospital      String
+  severity      String      @default("INFO")
+  institution   Institution? @relation(fields: [institutionId], references: [id])
+  createdAt     DateTime    @default(now())
+
+  @@index([institutionId, createdAt])
+}
+
+model ConsentRecord {
+  id            String      @id @default(cuid())
+  institutionId String
+  patientId     String
+  consentType   String
+  granted       Boolean     @default(true)
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  patient       Patient     @relation(fields: [patientId], references: [id])
+  grantedAt     DateTime    @default(now())
+
+  @@index([institutionId, patientId])
+}
+
+model AIUsageLog {
+  id            String      @id @default(cuid())
+  institutionId String
+  clinician     String
+  feature       String
+  reviewed      Boolean     @default(false)
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  createdAt     DateTime    @default(now())
+
+  @@index([institutionId])
 }
